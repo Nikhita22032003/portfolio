@@ -1,0 +1,607 @@
+Here is a complete, single-file HTML document that creates a cinematic, interactive portfolio website based on the resume content you provided.
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Nikhita G Negalur | Cinematic Portfolio</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 30%, #0a0f1e, #05070f);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', 'Poppins', sans-serif;
+      color: #eef5ff;
+      line-height: 1.5;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism + Neumorphism Fusion */
+    .glass-card {
+      background: rgba(20, 30, 45, 0.4);
+      backdrop-filter: blur(12px);
+      border-radius: 2rem;
+      border: 1px solid rgba(80, 140, 210, 0.2);
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: all 0.3s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(80, 180, 255, 0.5);
+      box-shadow: 0 25px 40px -14px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.08);
+      transform: translateY(-3px);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f1420;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      border-radius: 8px;
+    }
+
+    /* Sticky Navigation */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(10, 15, 28, 0.75);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 0.9rem 2rem;
+      transition: all 0.3s;
+    }
+    .nav-container {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 2.2rem;
+    }
+    .nav-link {
+      color: #ccdeff;
+      font-weight: 500;
+      text-decoration: none;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+      transition: 0.2s;
+      padding: 0.3rem 0;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-link:hover, .nav-link.active {
+      color: white;
+      border-bottom-color: #3b82f6;
+      text-shadow: 0 0 6px #3b82f680;
+    }
+
+    /* Progress indicator */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #3b82f6, #c084fc, #f472b6);
+      width: 0%;
+      z-index: 1100;
+      transition: width 0.1s ease;
+    }
+
+    /* Back to top */
+    .back-to-top {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: rgba(59, 130, 246, 0.7);
+      backdrop-filter: blur(8px);
+      padding: 0.8rem;
+      border-radius: 2rem;
+      cursor: pointer;
+      z-index: 99;
+      transition: 0.2s;
+      border: 1px solid #ffffff30;
+      opacity: 0;
+      visibility: hidden;
+    }
+    .back-to-top.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Sections */
+    section {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 5rem 2rem;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s cubic-bezier(0.2, 0.9, 0.4, 1.1), transform 0.7s ease;
+    }
+    section.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    h2 {
+      font-size: 2.6rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #ffffff, #a0c4ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 2rem;
+      letter-spacing: -0.5px;
+    }
+
+    /* Hero Cinematic */
+    .hero {
+      min-height: 85vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-direction: column;
+      padding: 2rem;
+      position: relative;
+    }
+    .hero h1 {
+      font-size: clamp(2.6rem, 7vw, 5rem);
+      font-weight: 800;
+      background: linear-gradient(145deg, #ffffff, #7aa9ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .typing-text {
+      font-size: 1.5rem;
+      margin-top: 1rem;
+      font-weight: 400;
+      border-right: 2px solid #3b82f6;
+      white-space: nowrap;
+      overflow: hidden;
+      display: inline-block;
+      width: auto;
+    }
+    .hero-desc {
+      max-width: 700px;
+      margin-top: 1.5rem;
+      color: #bfd6ff;
+    }
+
+    /* Skills Progress Bars */
+    .skill-item {
+      margin-bottom: 1.5rem;
+    }
+    .skill-name {
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+    .progress-bg {
+      background: #1a2438;
+      border-radius: 40px;
+      overflow: hidden;
+      height: 10px;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #c084fc);
+      border-radius: 40px;
+      transition: width 1s ease-out;
+    }
+
+    /* Timeline Experience */
+    .timeline {
+      position: relative;
+      padding-left: 2rem;
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 2rem;
+      padding-left: 1.5rem;
+      border-left: 2px solid #3b82f660;
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -9px;
+      top: 5px;
+      width: 14px;
+      height: 14px;
+      background: #3b82f6;
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px #0f172a;
+    }
+
+    /* Project Cards */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+    .project-card {
+      background: rgba(15, 25, 45, 0.5);
+      backdrop-filter: blur(8px);
+      padding: 1.5rem;
+      border-radius: 2rem;
+      cursor: pointer;
+      transition: 0.25s;
+      border: 1px solid rgba(59,130,246,0.2);
+    }
+    .project-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: #3b82f6;
+    }
+    /* Modal */
+    .modal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      visibility: hidden;
+      opacity: 0;
+      transition: 0.2s;
+    }
+    .modal.active {
+      visibility: visible;
+      opacity: 1;
+    }
+    .modal-content {
+      background: #0f172ade;
+      border-radius: 2rem;
+      max-width: 500px;
+      width: 90%;
+      padding: 2rem;
+      border: 1px solid #3b82f6;
+    }
+
+    /* Contact Form UI */
+    .contact-form input, .contact-form textarea {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid #2d3a5e;
+      border-radius: 1.5rem;
+      padding: 0.9rem 1.2rem;
+      color: white;
+      margin-bottom: 1rem;
+      transition: 0.2s;
+    }
+    .contact-form input:focus, .contact-form textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 8px #3b82f680;
+    }
+    .btn-glow {
+      background: linear-gradient(95deg, #2563eb, #7c3aed);
+      border: none;
+      padding: 0.8rem 2rem;
+      border-radius: 2rem;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-glow:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 15px #3b82f6;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid #1e2a44;
+    }
+
+    @media (max-width: 750px) {
+      .nav-container { gap: 1rem; }
+      section { padding: 3rem 1.5rem; }
+      h2 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<nav>
+  <div class="nav-container">
+    <a href="#home" class="nav-link" data-section="home">HOME</a>
+    <a href="#about" class="nav-link" data-section="about">ABOUT</a>
+    <a href="#skills" class="nav-link" data-section="skills">SKILLS</a>
+    <a href="#experience" class="nav-link" data-section="experience">EXPERIENCE</a>
+    <a href="#projects" class="nav-link" data-section="projects">PROJECTS</a>
+    <a href="#education" class="nav-link" data-section="education">EDUCATION</a>
+    <a href="#certifications" class="nav-link" data-section="certifications">CERTIFICATIONS</a>
+    <a href="#contact" class="nav-link" data-section="contact">CONTACT</a>
+  </div>
+</nav>
+<div class="back-to-top" id="backToTop">↑</div>
+
+<main>
+  <!-- Hero Section -->
+  <section id="home" class="hero">
+    <div class="glass-card" style="padding: 2.5rem; max-width: 900px; width: 100%;">
+      <h1>NIKHITA G NEGALUR</h1>
+      <div style="height: 70px; margin-top: 1rem;">
+        <span class="typing-text" id="typed"></span>
+      </div>
+      <p class="hero-desc">Computer Science undergrad | Full‑Stack Dev | AI Engineer | Crafting intelligent, scalable systems with modern design philosophy.</p>
+      <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="#contact" style="text-decoration: none;" class="btn-glow">Get in touch →</a>
+        <a href="https://github.com/Nikhita22032003" target="_blank" style="text-decoration: none; background: rgba(255,255,255,0.1); backdrop-filter: blur(4px); padding: 0.8rem 1.8rem; border-radius: 2rem;">GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about">
+    <h2>✦ About Me</h2>
+    <div class="glass-card" style="padding: 2rem;">
+      <p style="font-size: 1.2rem;">💡 Computer Science undergraduate with hands-on experience in full-stack development and AI solutions. Skilled in building scalable web applications, designing intelligent systems, and delivering real-world software projects. Passionate about blending backend robustness with creative frontend experiences. Seeking software roles to drive innovation.</p>
+      <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+        <span>📍 Bellary, Karnataka</span> <span>📞 +91 8867074046</span> <span>✉️ nikhitanegalur970@gmail.com</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skills Section animated progress bars -->
+  <section id="skills">
+    <h2>⚡ Technical Arsenal</h2>
+    <div class="glass-card" style="padding: 2rem;">
+      <div class="skills-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+        <div>
+          <div class="skill-item"><div class="skill-name">Java / Spring Boot</div><div class="progress-bg"><div class="progress-fill" data-width="90"></div></div></div>
+          <div class="skill-item"><div class="skill-name">Python / FastAPI</div><div class="progress-bg"><div class="progress-fill" data-width="85"></div></div></div>
+          <div class="skill-item"><div class="skill-name">React.js / Node.js</div><div class="progress-bg"><div class="progress-fill" data-width="88"></div></div></div>
+          <div class="skill-item"><div class="skill-name">MongoDB / PostgreSQL</div><div class="progress-bg"><div class="progress-fill" data-width="85"></div></div></div>
+        </div>
+        <div>
+          <div class="skill-item"><div class="skill-name">REST APIs / JWT</div><div class="progress-bg"><div class="progress-fill" data-width="92"></div></div></div>
+          <div class="skill-item"><div class="skill-name">Git / GitHub / Postman</div><div class="progress-bg"><div class="progress-fill" data-width="88"></div></div></div>
+          <div class="skill-item"><div class="skill-name">AI/ML workflows</div><div class="progress-bg"><div class="progress-fill" data-width="80"></div></div></div>
+          <div class="skill-item"><div class="skill-name">Android / Firebase</div><div class="progress-bg"><div class="progress-fill" data-width="78"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Experience Timeline -->
+  <section id="experience">
+    <h2>💼 Internship Experience</h2>
+    <div class="timeline glass-card" style="padding: 2rem;">
+      <div class="timeline-item"><strong>Artificial Intelligence Intern @ Placemantra (Remote)</strong> <span style="color:#9bbaff;">Nov 2022 – May 2026</span><br>AI/ML core concepts, data preprocessing, model evaluation and technical documentation.</div>
+      <div class="timeline-item"><strong>Full-Stack Web Dev Intern @ NativeSoftTech</strong> <span style="color:#9bbaff;">Jun 2025</span><br>React, Node.js, MongoDB, JWT, REST APIs, deployment support.</div>
+      <div class="timeline-item"><strong>AI/ML Full-Stack Intern (Hackathon) @ FWC Pvt. Ltd.</strong> <span style="color:#9bbaff;">Sept 2025 – Oct 2025</span><br>Built AI-powered HRMS with resume screening (OpenAI), multi-role auth, voice assistant, performance analytics.</div>
+    </div>
+  </section>
+
+  <!-- Projects interactive cards + modal -->
+  <section id="projects">
+    <h2>🚀 Cinematic Projects</h2>
+    <div class="projects-grid" id="projectsGrid"></div>
+  </section>
+
+  <!-- Education -->
+  <section id="education">
+    <h2>📖 Education</h2>
+    <div class="glass-card" style="padding: 2rem;">
+      <p><strong>Bachelor of Engineering in Computer Science</strong> – Rao Bahadur Y Mahabaeswarappa Engineering College, Bellary<br>CGPA: 8.2 (till 7th semester) | 2022 – 2026</p>
+      <p style="margin-top: 1rem;"><strong>Pre-University Course (PUC)</strong> – Shree Siddaganga PU College, Davanagere<br>Percentage: 91.33% | 2019 – 2021</p>
+    </div>
+  </section>
+
+  <!-- Certifications -->
+  <section id="certifications">
+    <h2>📜 Certifications & Training</h2>
+    <div class="glass-card" style="padding: 2rem;">
+      <ul style="margin-left: 1.5rem; list-style-type: none;">
+        <li>✔ Java Enterprise Development Expert (Spring Boot, Spring Security, JPA, Microservices) – 2025</li>
+        <li>✔ Full-Stack Web Development (MERN) certification – 2025</li>
+        <li>✔ AI/ML workflows & OpenAPI integrations – 2025</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Contact Form + Socials -->
+  <section id="contact">
+    <h2>✨ Let’s Connect</h2>
+    <div class="glass-card" style="padding: 2rem;">
+      <form class="contact-form" id="demoContactForm">
+        <input type="text" placeholder="Your Name" required>
+        <input type="email" placeholder="Email Address" required>
+        <textarea rows="3" placeholder="Send a message..."></textarea>
+        <button type="submit" class="btn-glow">Send Message ✨</button>
+        <p style="font-size: 0.8rem; margin-top: 1rem;">*Demo UI — recruiters please use email/linkedin</p>
+      </form>
+      <div style="margin-top: 2rem; display: flex; gap: 2rem; justify-content: center;">
+        <a href="https://linkedin.com/in/nikhita-g-negalur" target="_blank" style="color: #a0c4ff;">🔗 LinkedIn</a>
+        <a href="https://github.com/Nikhita22032003" target="_blank" style="color: #a0c4ff;">🐙 GitHub</a>
+        <a href="mailto:nikhitanegalur970@gmail.com" style="color: #a0c4ff;">📧 Email</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>© 2026 Nikhita G Negalur — cinematic portfolio | full‑stack + AI vision</footer>
+</main>
+
+<!-- Project Modal -->
+<div id="projectModal" class="modal">
+  <div class="modal-content">
+    <h3 id="modalTitle"></h3>
+    <p id="modalDesc"></p>
+    <button class="btn-glow" style="margin-top: 1rem;" id="closeModalBtn">Close</button>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // 1) Typing effect Hero
+    const heroWords = "Full-Stack Developer | AI Innovator | Problem Solver";
+    let i = 0;
+    const typedSpan = document.getElementById('typed');
+    function typeWriter() {
+      if (i < heroWords.length) {
+        typedSpan.textContent += heroWords.charAt(i);
+        i++;
+        setTimeout(typeWriter, 70);
+      } else {
+        typedSpan.style.borderRight = 'none';
+      }
+    }
+    typeWriter();
+
+    // 2) Intersection Observer for reveal sections + progress bars animation
+    const sections = document.querySelectorAll('section');
+    const skillFills = document.querySelectorAll('.progress-fill');
+    let skillsAnimated = false;
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          // animate skills progress only once when skills section visible
+          if (entry.target.id === 'skills' && !skillsAnimated) {
+            skillFills.forEach(fill => {
+              const widthVal = fill.getAttribute('data-width');
+              if (widthVal) fill.style.width = widthVal + '%';
+            });
+            skillsAnimated = true;
+          }
+        }
+      });
+    }, { threshold: 0.2 });
+    sections.forEach(sec => observer.observe(sec));
+
+    // pre-reveal if already visible
+    window.addEventListener('load', () => {
+      sections.forEach(sec => {
+        const rect = sec.getBoundingClientRect();
+        if (rect.top < window.innerHeight - 100) sec.classList.add('revealed');
+      });
+      // initial progress bar width?
+    });
+
+    // 3) Projects data
+    const projectsData = [
+      { title: "CRED Unified Intelligence Platform", desc: "AI-based financial intelligence system: reward optimization, fraud detection ML, risk scoring engine using FastAPI & PostgreSQL." },
+      { title: "HDIMS - Health Data Management", desc: "Android app for secure health records, Firebase Auth & Firestore, medical history, appointments, emergency info." },
+      { title: "Personal Blog Website (MERN)", desc: "Full-stack blog: user auth, CRUD, comments, deployed on Vercel + Render + MongoDB Atlas." },
+      { title: "AI HRMS Platform", desc: "National-level hackathon: multi-role dashboards, AI resume screening with OpenAI, voice assistant, performance analytics." }
+    ];
+    const projectsGrid = document.getElementById('projectsGrid');
+    function buildProjectCards() {
+      projectsGrid.innerHTML = '';
+      projectsData.forEach(proj => {
+        const card = document.createElement('div');
+        card.className = 'project-card';
+        card.innerHTML = `<h3>✨ ${proj.title}</h3><p style="margin-top: 0.5rem;">${proj.desc.substring(0, 100)}...</p><span style="color:#3b82f6; font-size:0.8rem;">Click to expand →</span>`;
+        card.addEventListener('click', () => openModal(proj.title, proj.desc));
+        projectsGrid.appendChild(card);
+      });
+    }
+    buildProjectCards();
+
+    // Modal logic
+    const modal = document.getElementById('projectModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDesc = document.getElementById('modalDesc');
+    function openModal(title, desc) {
+      modalTitle.innerText = title;
+      modalDesc.innerText = desc;
+      modal.classList.add('active');
+    }
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      modal.classList.remove('active');
+    });
+    window.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('active');
+    });
+
+    // 4) Scroll progress indicator
+    const progressBar = document.getElementById('progressBar');
+    window.addEventListener('scroll', () => {
+      const winScroll = document.documentElement.scrollTop;
+      const height = document.documentElement.scrollHeight - window.innerHeight;
+      const scrolled = (winScroll / height) * 100;
+      progressBar.style.width = scrolled + '%';
+      
+      // Back to top visibility
+      const backBtn = document.getElementById('backToTop');
+      if (winScroll > 400) backBtn.classList.add('visible');
+      else backBtn.classList.remove('visible');
+      
+      // Active nav highlight
+      const scrollPos = winScroll + 150;
+      let activeId = 'home';
+      sections.forEach(sec => {
+        const offsetTop = sec.offsetTop;
+        const offsetBottom = offsetTop + sec.offsetHeight;
+        if (scrollPos >= offsetTop && scrollPos < offsetBottom) activeId = sec.id;
+      });
+      document.querySelectorAll('.nav-link').forEach(link => {
+        const href = link.getAttribute('href').substring(1);
+        if (href === activeId) link.classList.add('active');
+        else link.classList.remove('active');
+      });
+    });
+    
+    // Back to top click
+    document.getElementById('backToTop').addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    
+    // Smooth anchor scroll
+    document.querySelectorAll('.nav-link').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const targetId = this.getAttribute('href').substring(1);
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+    
+    // contact form UI only no actual send
+    const contactForm = document.getElementById('demoContactForm');
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      alert('✨ Demo mode: Your message would be sent. For real opportunities, please reach out via email/linkedin. Thank you!');
+      contactForm.reset();
+    });
+    
+    // Parallax background motion (micro)
+    document.addEventListener('mousemove', (e) => {
+      const x = (e.clientX / window.innerWidth) * 20;
+      const y = (e.clientY / window.innerHeight) * 20;
+      document.body.style.backgroundPosition = `${x}% ${y}%`;
+    });
+    document.body.style.backgroundSize = 'cover';
+    document.body.style.transition = 'background-position 0.1s ease-out';
+    
+    // Pre-trigger skillfill if skills already visible after load
+    setTimeout(() => {
+      const skillsSection = document.getElementById('skills');
+      if (skillsSection && skillsSection.getBoundingClientRect().top < window.innerHeight - 100 && !skillsAnimated) {
+        skillFills.forEach(fill => { const w = fill.getAttribute('data-width'); if(w) fill.style.width = w+'%'; });
+        skillsAnimated = true;
+      }
+    }, 300);
+  })();
+</script>
+</body>
+</html>
+```
